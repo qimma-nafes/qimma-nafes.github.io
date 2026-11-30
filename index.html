@@ -692,8 +692,15 @@ function outbox(){try{const a=JSON.parse(localStorage.getItem(OKEY)||'[]');retur
 function setOutbox(a){try{localStorage.setItem(OKEY,JSON.stringify(a.slice(-50)))}catch(e){}}
 let flushing=null;
 function flush(){if(!SHEET_URL)return Promise.resolve();if(flushing)return flushing;
-  flushing=(async()=>{for(const r of outbox()){try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(r)});
-      setOutbox(outbox().filter(x=>x.attemptId!==r.attemptId))}catch(e){break}}})().finally(()=>{flushing=null});return flushing}
+  flushing=(async()=>{for(const r of outbox()){const body=JSON.stringify(r);let ans=null;
+      try{const res=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});ans=res.ok?String(await res.text()):'error: http '+res.status}
+      catch(e){if(!navigator.onLine)break;
+        try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});ans='sent-opaque'}catch(e2){break}}
+      if(/^(busy|error)/.test(ans)){scheduleRetry();break}
+      setOutbox(outbox().filter(x=>x.attemptId!==r.attemptId))}})().finally(()=>{flushing=null});return flushing}
+let retryT=null,retryN=0;
+function scheduleRetry(){if(retryT)return;const ms=Math.min(120000,(5000+Math.random()*5000)*Math.pow(2,retryN++));
+  retryT=setTimeout(()=>{retryT=null;flush().then(()=>{if(!outbox().length)retryN=0})},ms)}
 async function sendRow(row){if(!SHEET_URL)return 'off';const a=outbox();a.push(row);setOutbox(a);
   try{await flush();if(outbox().some(r=>r.attemptId===row.attemptId))await flush()}catch(e){}
   return outbox().some(r=>r.attemptId===row.attemptId)?'queued':'sent'}
