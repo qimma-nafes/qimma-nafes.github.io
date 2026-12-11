@@ -1474,10 +1474,11 @@ SCREENS.teacher=sub=>{wrap.classList.add('wide');window.__tCsv=null;$('#guestbar
       const j=await adminCall('ping');if(!j.ok){tForget();b.disabled=false;b.textContent='دخول';$('#err').textContent=T_MSG[j.reason]||T_MSG.other;return}
       try{localStorage.setItem(TINFO,JSON.stringify({role:j.role,name:j.name,title:j.title,subject:j.subject}))}catch(e){}
       go('teacher','dash')});return}
+  if(!tInfo().role){app.innerHTML='<p class="muted" style="text-align:center">جارٍ التحميل…</p>';adminCall('ping').then(j=>{if(j.ok){try{localStorage.setItem(TINFO,JSON.stringify({role:j.role,name:j.name,title:j.title,subject:j.subject}))}catch(e){}go('teacher',sub)}else if(j.reason==='bad_key'){tForget();go('teacher')}else app.innerHTML=`<p class="err">${T_MSG[j.reason]||T_MSG.other}</p>`});return}
   const I=tInfo(),tabs=[['dash','اللوحة','mount'],['list','الطلاب','user'],['find','بحث','info']];if(I.role==='owner')tabs.push(['admin','الإدارة','check']);
   const tab=tabs.some(t=>t[0]===sub)?sub:'dash';
   const full=String(I.name||'').replace(/^أ\.\s*/,'');const hr=new Date().getHours();try{document.title='قمة نافس · '+(full||'المعلمون')}catch(e){}
-  app.innerHTML=`<header class="thead"><div><h1>أهلًا ${full?'أستاذ '+esc(full):'بك'} 👋</h1><p class="muted small" style="margin:0">${hr<12?'صباح الخير':'مساء الخير'} · ${esc(I.title||'')}${I.subject?' · نتائج '+esc(SUBJ_AR[I.subject]||I.subject)+' فقط':''}</p></div><button type="button" id="tOut" class="small">تسجيل الخروج</button></header>
+  app.innerHTML=`<header class="thead"><div><h1>أهلًا ${full?'أستاذ '+esc(full):'بك'}</h1><p class="muted small" style="margin:0">${hr<12?'صباح الخير':'مساء الخير'} · ${esc(I.title||'')}${I.subject?' · نتائج '+esc(SUBJ_AR[I.subject]||I.subject)+' فقط':''}</p></div><button type="button" id="tOut" class="small">تسجيل الخروج</button></header>
     <div class="entry ttabs" role="tablist">${tabs.map(t=>`<button type="button" role="tab" aria-selected="${tab===t[0]}" data-t="${t[0]}">${ico(t[2])}${t[1]}</button>`).join('')}</div>
     <div class="tacts"><button type="button" id="tPrint">${ico('check')} طباعة أو حفظ PDF</button>${tab==='list'||tab==='dash'?`<button type="button" id="tCsv">${ico('info')} تنزيل جدول Excel</button>`:''}</div>
     <div class="tphead" id="tph"><div class="tpr"><b>${ico('mount')}قمة نافس</b><span>متوسطة الحارث بن نوفل</span><span>الصف الثالث المتوسط${I.subject?' · '+esc(SUBJ_AR[I.subject]):''}</span></div>
@@ -1575,7 +1576,27 @@ async function tAdmin(){const B=$('#tBody');tLoading(B);const j=await adminCall(
   B.innerHTML=`<section class="card"><h2>موسم السباق</h2><p>الموسم الحالي بدأ في <b><bdi>${esc(j.season)}</bdi></b>. يُحسب سباق الفصول وترتيب الطلاب داخل كل فصل من النقاط المحتسبة منذ ذلك اليوم.</p>
     <p class="muted small">عند بدء موسم جديد يبدأ السباق من الصفر لكل الفصول (مثلًا بعد تكريم الفصل الفائز). لا تُحذف أي نتيجة: تبقى كل المحاولات في الجدول ولوحات المتابعة.</p>
     <button type="button" class="primary" id="newSeason">بدء موسم جديد من اليوم</button></section>
-    <section class="card"><h2>رموز الطاقم</h2><p class="muted small">لكل حساب رمز خاص: المدير (مشاهدة كل الإحصائيات)، ومعلم الرياضيات ومعلم لغتي (نتائج مادتهم فقط). الرموز محفوظة في إعدادات الخادم، ويعطيها صاحب المبادرة لأصحابها مباشرة.</p></section>`;
+    <section class="card"><h2>حسابات الطاقم</h2><div id="stList"><p class="muted small">جارٍ التحميل…</p></div></section>
+    <section class="card"><h2>إضافة حساب جديد</h2><p class="muted small">للوكيل أو المشرف أو أي معلم. يتولّد رمز سري من ١٠ أرقام، أرسله لصاحبه بشكل خاص.</p>
+      <form id="stF" class="regform" novalidate><label for="stN">الاسم<input type="text" id="stN" placeholder="مثال: أ. عبدالله العبداللطيف" maxlength="60"></label>
+        <label for="stT">الصفة<input type="text" id="stT" placeholder="مثال: وكيل الشؤون التعليمية" maxlength="60"></label>
+        <label for="stR">الصلاحية<select id="stR"><option value="principal">مشاهدة كاملة (كل المواد والإحصائيات)</option><option value="teacher">معلم مادة (نتائج مادته فقط)</option></select></label>
+        <label for="stS" id="stSL" hidden>المادة<select id="stS"><option value="علوم">العلوم</option><option value="رياضيات">الرياضيات</option><option value="لغتي">لغتي</option></select></label>
+        <p class="err" id="stE" role="alert"></p><button class="primary" type="submit" id="stB">توليد الرمز وإنشاء الحساب</button></form><div id="stNew"></div></section>`;
+  const roleTxt=x=>x.role==='owner'?'صاحب المبادرة':x.role==='teacher'?'معلم '+(SUBJ_AR[x.subject]||x.subject):'مشاهدة كاملة';
+  const loadStaff=async()=>{const L=await adminCall('staffList');const box=$('#stList');if(!box)return;if(!L.ok){box.innerHTML=`<p class="err">${T_MSG[L.reason]||T_MSG.other}</p>`;return}
+    box.innerHTML=`<div class="tscroll"><table class="ttab tleft"><thead><tr><th>الاسم</th><th>الصلاحية</th><th>الرمز</th><th></th></tr></thead><tbody>${L.list.map(x=>`<tr${x.active?'':' class="none"'}><td class="nm">${esc(x.name)}<br><small class="muted">${esc(x.title)}</small></td><td>${roleTxt(x)}</td><td><bdi>${esc(x.code)}</bdi></td>
+      <td>${x.fixed?'<small class="muted">أساسي</small>':`<button type="button" class="small" data-tg="${esc(x.code)}">${x.active?'إيقاف':'تفعيل'}</button>`}</td></tr>`).join('')}</tbody></table></div>
+      <p class="muted small">الحساب الموقوف لا يستطيع الدخول. الرابط للجميع: qimma-nafes.com/#teacher</p>`;
+    $$('[data-tg]',box).forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await adminCall('staffToggle',{code:b.dataset.tg});toast(r.ok?(r.active?'تم تفعيل الحساب':'تم إيقاف الحساب'):(T_MSG[r.reason]||'تعذّر'));loadStaff()})};
+  loadStaff();
+  $('#stR').onchange=()=>{$('#stSL').hidden=$('#stR').value!=='teacher'};
+  $('#stF').addEventListener('submit',async e=>{e.preventDefault();const name=$('#stN').value.trim();if(!name){$('#stE').textContent='اكتب الاسم.';return}
+    const b=$('#stB');b.disabled=true;b.textContent='جارٍ الإنشاء…';
+    const r=await adminCall('staffAdd',{name,title:$('#stT').value.trim(),role:$('#stR').value,subject:$('#stS').value});b.disabled=false;b.textContent='توليد الرمز وإنشاء الحساب';
+    if(!r.ok){$('#stE').textContent=T_MSG[r.reason]||'تعذّر إنشاء الحساب.';return}
+    $('#stE').textContent='';$('#stF').reset();$('#stSL').hidden=true;
+    $('#stNew').innerHTML=`<div class="notice">${ico('check')}<span>تم إنشاء حساب <b>${esc(r.name)}</b>. الرمز: <b><bdi>${esc(r.code)}</bdi></b> · الرابط: qimma-nafes.com/#teacher</span></div>`;loadStaff()});
   on('newSeason',()=>modal({title:'بدء موسم جديد؟',body:'سيبدأ سباق الفصول من الصفر من اليوم لكل الفصول. النتائج السابقة تبقى محفوظة في الجدول.',actions:[{t:'نعم، ابدأ موسمًا جديدًا',primary:true,fn:async()=>{
     const r=await adminCall('season');if(r.ok){toast('بدأ موسم جديد من '+r.season);tAdmin()}else toast(T_MSG[r.reason]||'تعذّر')}},{t:'إلغاء'}]}))}
 
@@ -1584,9 +1605,10 @@ applyTheme();
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 save();flush();
 pruneMistakes();
-if(location.hash==='#teacher'&&SHEET_URL)go('teacher','dash');
+async function staffIn(){if(tKey()&&!tInfo().role){const j=await adminCall('ping');if(j.ok){try{localStorage.setItem(TINFO,JSON.stringify({role:j.role,name:j.name,title:j.title,subject:j.subject}))}catch(e){}}else tForget()}go('teacher','dash')}
+if(location.hash==='#teacher'&&SHEET_URL)staffIn();
 else if(needsLogin()){if(S.user&&!S.owner)S.owner='legacy';S.user=null;save();go('register')}else{go('home');dailyVerify()}
-window.addEventListener('hashchange',()=>{if(location.hash==='#teacher'&&SHEET_URL)go('teacher','dash')});
+window.addEventListener('hashchange',()=>{if(location.hash==='#teacher'&&SHEET_URL)staffIn()});
 </script>
 <script>
 { // موقع فقط: إزالة أي نسخة تطبيق سابقة مثبتة على الجهاز
