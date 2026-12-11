@@ -448,15 +448,21 @@ ul.tips{margin:6px 0 0;padding-inline-start:20px;color:var(--muted);font-size:.9
   .acard{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body.tprint *{visibility:visible!important}
   body.tprint .tabbar,body.tprint .guestbar,body.tprint .ttabs,body.tprint .tper,body.tprint .tacts,body.tprint .thead button,body.tprint #tRef,body.tprint .chips,body.tprint [data-ub],body.tprint #tBackList,body.tprint #tCards,body.tprint .tnoprint,body.tprint #sF,body.tprint .toast{display:none!important}
-  body.tprint .tphead{display:block!important}
+  body.tprint .tphead{display:flex!important}body.tprint .tpfoot{display:flex!important}body.tprint .thead{display:none!important}
   body.tprint{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body.tprint .wrap,body.tprint #app{max-width:none!important;padding:0!important;margin:0!important}
   body.tprint .card,body.tprint .tkpis div,body.tprint .tind div,body.tprint .drow,body.tprint tr{break-inside:avoid}
   body.tprint .tscroll{overflow:visible!important}
+  body.tprint .tring,body.tprint .cb i,body.tprint .dbars i,body.tprint .tbar i,body.tprint .tseries i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body.tprint .tcards{grid-template-columns:repeat(3,1fr)!important;gap:6mm}body.tprint .tcard{background:#fff}
-  @page{size:A4;margin:12mm}
+  @page{size:A4;margin:0}
+  body.tprint #app{padding:12mm 12mm 18mm!important}
 }
-.tphead{display:none;border-bottom:3px solid #B8913A;padding:0 0 8px;margin:0 0 12px}.tphead h2{margin:0;font-size:1.3rem;color:#1F6B45}.tphead p{margin:2px 0;font-size:.85rem;color:#555}
+.tphead{display:none;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #B8913A;padding:0 0 10px;margin:0 0 14px}
+.tphead .tpr,.tphead .tpl{display:flex;flex-direction:column;gap:2px}.tphead .tpl{text-align:left;align-items:flex-end}
+.tphead .tpr b{font-size:1.6rem;color:#1F6B45;display:flex;align-items:center;gap:6px}.tphead .tpr b .ic{width:28px;height:28px;color:#B8913A}
+.tphead .tpl b{font-size:1.15rem;color:#1F6B45}.tphead span{font-size:.82rem;color:#555}
+.tpfoot{display:none;position:fixed;bottom:6mm;left:12mm;right:12mm;justify-content:space-between;border-top:1px solid #B8913A;padding-top:4px;font-size:.72rem;color:#777}
 .tacts{display:flex;gap:8px;justify-content:flex-start;flex-wrap:wrap;margin:10px 0 0}.tacts button{font-size:.85rem;padding:8px 14px;min-height:0}
 .thead{display:flex;justify-content:space-between;align-items:center;gap:10px}.thead h1{font-size:1.5rem;margin:0}
 .tkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
@@ -487,6 +493,13 @@ ul.tips{margin:6px 0 0;padding-inline-start:20px;color:var(--muted);font-size:.9
 .tch{font-weight:700;color:#1F6B45;font-size:.9rem;display:flex;gap:6px;justify-content:center;align-items:center}.tch .ic{width:18px;height:18px}
 .tcn{font-weight:700;font-size:1.05rem;margin-top:6px}.tcc{color:var(--muted);font-size:.85rem}
 .tcode{font-size:2rem;font-weight:800;letter-spacing:.2em;margin:6px 0;color:var(--navy);direction:ltr}.tcu{font-weight:700;font-size:.9rem;direction:ltr}.tcf{font-size:.72rem;color:var(--muted);margin-top:4px}
+.tind{grid-template-columns:repeat(3,1fr)!important}.tind div{align-items:center}
+.tring{width:96px;height:96px;display:block;margin:4px auto}
+.cbar{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}.cbar>b{text-align:center}
+.cb{display:flex;align-items:center;gap:6px;margin:2px 0}.cb i{display:block;height:12px;border-radius:6px;min-width:3px}.cb span{font-size:.78rem;font-weight:700;color:var(--muted)}
+.lb:before{background:#2E5AAC}
+.dbars{position:relative;height:8px;background:var(--surface2);border-radius:4px;margin-top:5px;overflow:hidden}.dbars i{position:absolute;inset-inline-start:0;top:0;height:100%;border-radius:4px}.dbars .bp{background:#2E8B5E;opacity:.45}.dbars .bi{background:#C9962B}
+@media (max-width:480px){.tind{gap:6px}.tring{width:78px;height:78px}.tind small{font-size:.68rem}}
 .nopts{margin:10px auto 0;max-width:34em;padding:10px 14px;border-radius:12px;background:#fff4e0;color:#8a5a00;font-size:.95em;line-height:1.7}
 </style>
 </head>
@@ -1463,15 +1476,16 @@ SCREENS.teacher=sub=>{wrap.classList.add('wide');window.__tCsv=null;$('#guestbar
       go('teacher','dash')});return}
   const I=tInfo(),tabs=[['dash','اللوحة','mount'],['list','الطلاب','user'],['find','بحث','info']];if(I.role==='owner')tabs.push(['admin','الإدارة','check']);
   const tab=tabs.some(t=>t[0]===sub)?sub:'dash';
-  app.innerHTML=`<header class="thead"><div><h1>${esc(I.name||'حساب المعلم')}</h1><p class="muted small" style="margin:0">${esc(I.title||'')}${I.subject?' · نتائج '+esc(SUBJ_AR[I.subject]||I.subject)+' فقط':''}</p></div><button type="button" id="tOut" class="small">تسجيل الخروج</button></header>
+  const full=String(I.name||'').replace(/^أ\.\s*/,'');const hr=new Date().getHours();try{document.title='قمة نافس · '+(full||'المعلمون')}catch(e){}
+  app.innerHTML=`<header class="thead"><div><h1>أهلًا ${full?'أستاذ '+esc(full):'بك'} 👋</h1><p class="muted small" style="margin:0">${hr<12?'صباح الخير':'مساء الخير'} · ${esc(I.title||'')}${I.subject?' · نتائج '+esc(SUBJ_AR[I.subject]||I.subject)+' فقط':''}</p></div><button type="button" id="tOut" class="small">تسجيل الخروج</button></header>
     <div class="entry ttabs" role="tablist">${tabs.map(t=>`<button type="button" role="tab" aria-selected="${tab===t[0]}" data-t="${t[0]}">${ico(t[2])}${t[1]}</button>`).join('')}</div>
     <div class="tacts"><button type="button" id="tPrint">${ico('check')} طباعة أو حفظ PDF</button>${tab==='list'||tab==='dash'?`<button type="button" id="tCsv">${ico('info')} تنزيل جدول Excel</button>`:''}</div>
-    <div class="tphead" id="tph"><h2>منصة قمة نافس · ${({dash:'تقرير لوحة المتابعة',list:'تقرير تقدّم الطلاب',find:'تقرير طالب',admin:'الإدارة'})[tab]}</h2>
-      <p>متوسطة الحارث بن نوفل · الصف الثالث المتوسط${I.subject?' · مادة '+esc(SUBJ_AR[I.subject]):''}</p><p id="tphInfo"></p>
-      <p>أعدّه: ${esc(I.name||'')}${I.title?' – '+esc(I.title):''} · تاريخ الطباعة: ${new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'long',timeStyle:'short'}).format(new Date())}</p></div>
+    <div class="tphead" id="tph"><div class="tpr"><b>${ico('mount')}قمة نافس</b><span>متوسطة الحارث بن نوفل</span><span>الصف الثالث المتوسط${I.subject?' · '+esc(SUBJ_AR[I.subject]):''}</span></div>
+      <div class="tpl"><b id="tphTitle">${({dash:'تقرير لوحة المتابعة',list:'تقرير تقدّم الطلاب',find:'تقرير طالب',admin:'الإدارة'})[tab]}</b><span id="tphInfo"></span><span>${new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'long'}).format(new Date())}</span></div></div>
+    <div class="tpfoot"><span>قمة نافس · متوسطة الحارث بن نوفل</span><span>${esc(I.name||'')}</span></div>
     <div id="tBody" style="margin-top:12px"></div>`;
   $$('[data-t]').forEach(b=>b.onclick=()=>go('teacher',b.dataset.t));
-  on('tPrint',()=>{document.body.classList.add('tprint');const done=()=>{document.body.classList.remove('tprint');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>{try{window.print()}catch(e){}setTimeout(done,1500)},50)});
+  on('tPrint',()=>{const ot=document.title;const tt=$('#tphTitle');document.title='قمة نافس - '+(tt?tt.textContent:'تقرير');document.body.classList.add('tprint');const done=()=>{document.title=ot;document.body.classList.remove('tprint');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>{try{window.print()}catch(e){}setTimeout(done,1500)},50)});
   on('tCsv',()=>{const t=window.__tCsv;if(!t||!t.rows.length){toast('لا توجد بيانات للتنزيل بعد');return}
     const q=v=>{const s=String(v==null?'':v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
     const csv='\ufeff'+[t.head,...t.rows].map(r=>r.map(q).join(',')).join('\r\n');
@@ -1488,11 +1502,17 @@ async function tDash(period,cls){cls=cls||'';const B=$('#tBody');tLoading(B);con
       <div><b>${num(sum('activeToday'))}</b><span>نشِطون اليوم</span></div>
       <div><b>${num(sum('attToday'))}</b><span>محاولة اليوم</span></div>
       <div><b>${num(tot-act)}</b><span>لم يشاركوا بعد</span></div></div>
-    <div class="tind"><div><span>متوسط المشاركين</span><b style="color:${j.schoolPct==null?'inherit':pctCol(j.schoolPct)}">${pctTxt(j.schoolPct)}</b><small>نسبة الإجابات الصحيحة بين من شاركوا فقط</small></div>
-      <div class="hl"><span>متوسط المدرسة الشامل</span><b style="color:${pctCol(j.schoolAll)}">${pctTxt(j.schoolAll)}</b><small>متوسط كل الطلاب المقيدين، ومن لم يشارك يُحسب صفرًا. يرتفع بالمشاركة والإتقان معًا</small></div></div>
+    <div class="tind">${[['نسبة المشاركة',Math.round(100*act/tot),'#2E5AAC',num(act)+' من '+num(tot)+' طالبًا',''],['متوسط المشاركين',j.schoolPct,pctCol(j.schoolPct||0),'الإجابات الصحيحة بين من شاركوا فقط',''],
+        ['متوسط المدرسة الشامل',j.schoolAll,pctCol(j.schoolAll||0),'كل الطلاب المقيدين، ومن لم يشارك = صفر','hl']].map(([t,v,col,sm,cl])=>`<div class="${cl}"><span>${t}</span>
+        <svg class="tring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--surface2)" stroke-width="13"/><circle cx="50" cy="50" r="40" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${(2.513*(v||0)).toFixed(1)} 251.3" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-size="20" font-weight="800" fill="${col}">${pctTxt(v)}</text></svg><small>${sm}</small></div>`).join('')}</div>
     <section class="card"><h2>${sj?'الفصول في '+esc(SUBJ_AR[sj]):'الفصول وسباق الموسم'}</h2><div class="tscroll"><table class="ttab"><thead><tr><th>#</th><th>الفصل</th><th>الطلاب</th><th>شاركوا</th><th>نشِطون اليوم</th><th>متوسط المشاركين</th><th>المتوسط الشامل</th>${sj?'':'<th>نقاط الموسم/طالب</th>'}</tr></thead><tbody>
       ${rank.map((c,i)=>`<tr${i===0?' class="top"':''}><td>${ar(i+1)}</td><td><b>${clsView(c.cls)}</b></td><td>${num(c.students)}</td><td>${num(c.active)} <small class="muted">(${ar(Math.round(100*c.active/Math.max(1,c.students)))}٪)</small></td><td>${num(c.activeToday)}</td><td style="color:${c.pct==null?'inherit':pctCol(c.pct)}">${pctTxt(c.pct)}</td><td><b style="color:${pctCol(c.all)}">${pctTxt(c.all)}</b></td>${sj?'':`<td><b>${num(c.avg)}</b></td>`}</tr>`).join('')}</tbody></table></div>
       <p class="muted small">«متوسط المشاركين»: نسبة الصحيح بين من شارك فقط. «المتوسط الشامل»: متوسط كل طلاب الفصل (غير المشارك = صفر)، وهو المؤشر الحقيقي للفصل. ${sj?'مرتبة حسب نسبة المشاركة في المادة.':'السباق: متوسط نقاط الموسم لكل طالب مقيد · بداية الموسم <bdi>'+esc(j.season)+'</bdi>'}</p></section>
+    <section class="card"><h2>مقارنة الفصول</h2><div class="tlegend"><span class="lb">نسبة المشاركة</span><span class="li">المتوسط الشامل</span></div>
+      ${[...C].sort((a,b)=>b.all-a.all).map(c=>{const pp=Math.round(100*c.active/Math.max(1,c.students));return `<div class="cbar"><b>${clsView(c.cls)}</b><div>
+        <div class="cb"><i style="width:${pp}%;background:#2E5AAC"></i><span>${pctTxt(pp)}</span></div>
+        <div class="cb"><i style="width:${c.all}%;background:#C9962B"></i><span>${pctTxt(c.all)}</span></div></div></div>`}).join('')}
+      <p class="muted small">الفصل الذي يطول شريطه الأزرق ويقصر الذهبي يحتاج دعمًا في الإتقان، والذي يقصر شريطه الأزرق يحتاج رفع المشاركة أولًا.</p></section>
     <section class="card"><h2>النشاط اليومي</h2><div class="tseries">${j.series.map(x=>`<div title="${esc(x.d)}"><i style="height:${Math.round(100*x.stu/maxS)}%"></i><b>${ar(x.stu)}</b><small>${ar(x.d.slice(8))}/${ar(x.d.slice(5,7))}</small></div>`).join('')||'<p class="muted">لا بيانات بعد</p>'}</div><p class="muted small">عدد الطلاب النشِطين في كل يوم (آخر ١٤ يومًا)</p></section>
     <div class="entry tper" role="tablist">${['day','week','season','all'].map(k=>`<button type="button" role="tab" aria-selected="${k===period}" data-p="${k}">${tPer[k]}</button>`).join('')}</div>
     <section class="card"><h2>المواد والمجالات · ${tPer[period]}</h2>
@@ -1501,7 +1521,8 @@ async function tDash(period,cls){cls=cls||'';const B=$('#tBody');tLoading(B);con
       <p class="muted small">«المشاركون»: متوسط من حلّ أسئلة المجال فقط (وعددهم بين القوسين). «شاملًا»: متوسط كل الطلاب المقيدين، ومن لم يحلّ يُحسب صفرًا. مرتبة من الأضعف. مؤشر تدريب لا يعادل الإتقان في نافس.</p>
       ${(sj?[sj]:['علوم','رياضيات','لغتي']).map(s=>{const o=j.subjects[s];if(!o)return `<h3>${SUBJ_AR[s]}</h3><p class="muted small">لا بيانات في هذه الفترة</p>`;
         const tri=d=>`<div class="tri"><span class="lp">${pctTxt(d.part)} <small>(${ar(d.np)})</small></span><span class="li">${pctTxt(d.incl)}</span>${cls?`<span class="lg">${pctTxt(d.grade)}</span>`:''}</div>`;
-        return `<h3>${SUBJ_AR[s]}</h3><div class="drow sub"><span>المادة كاملة</span>${tri(o)}</div>${o.dom.map(d=>`<div class="drow"><span>${esc(d.n)}</span>${tri(d)}</div>`).join('')}`}).join('')}</section>
+        const bars=d=>`<div class="dbars"><i class="bp" style="width:${d.part||0}%"></i><i class="bi" style="width:${d.incl||0}%"></i></div>`;
+        return `<h3>${SUBJ_AR[s]}</h3><div class="drow sub"><span>المادة كاملة${bars(o)}</span>${tri(o)}</div>${o.dom.map(d=>`<div class="drow"><span>${esc(d.n)}${bars(d)}</span>${tri(d)}</div>`).join('')}`}).join('')}</section>
     <section class="card"><h2>${sj?'الأكثر إجابات صحيحة':'أعلى ١٠ طلاب نقاطًا'} · ${tPer[period]}</h2>${j.top.length?`<ol class="ttop">${j.top.map(t=>`<li><span>${esc(t.name)} <small class="muted">${clsView(t.cls)}</small></span><b>${num(t.pts)}${t.pct!=null?` <small class="muted">(${pctTxt(t.pct)})</small>`:''}</b></li>`).join('')}</ol>`:'<p class="muted">لا بيانات</p>'}
       <p class="muted small">${Object.keys(j.modes).map(m=>`${MODE_AR[m]||esc(m)}: ${num(j.modes[m])}`).join(' · ')}</p></section>
     <p class="muted small" style="text-align:center">آخر تحديث: ${new Date(j.updated).toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit'})} <button type="button" id="tRef" class="small">تحديث</button></p>`;
@@ -1523,12 +1544,12 @@ async function tList(cls,filter){const B=$('#tBody');tLoading(B);const I=tInfo()
     </tbody></table></div><p class="muted small">«التقدّم»: الفرق بين نسبة الإجابات الصحيحة في النصف الأخير من إجابات الطالب والنصف الأول (يظهر بعد ١٠ إجابات). «يحتاجون دعمًا»: أقل من ٥٠٪.</p></section>`;
   window.__tCsv={name:'قمة نافس - تقدم الطلاب'+(cls?' - '+cls:'')+(I.subject?' - '+I.subject:''),head:['الطالب','الفصل','الرمز','المحاولات','نسبة الصحيح ٪','التقدم (نقطة مئوية)','آخر نشاط'],
     rows:L.map(s=>[s.name,s.cls,s.code,s.att||'لم يشارك',s.pct==null?'':s.pct,s.trend==null?'':s.trend,s.last||''])};
-  const pi=$('#tphInfo');if(pi)pi.textContent=(cls?'الفصل '+cls:'كل الفصول')+' · '+({'':'الجميع',none:'الطلاب الذين لم يشاركوا',low:'الطلاب الذين يحتاجون دعمًا'})[filter];
+  const tt=$('#tphTitle');if(tt)tt.textContent='تقرير تقدّم الطلاب';const pi=$('#tphInfo');if(pi)pi.textContent=(cls?'الفصل '+cls:'كل الفصول')+' · '+({'':'الجميع',none:'الطلاب الذين لم يشاركوا',low:'الطلاب الذين يحتاجون دعمًا'})[filter];
   on('tCards',()=>tCards(j.list,cls,filter));
   $$('[data-c]',B).forEach(b=>b.onclick=()=>tList(b.dataset.c,filter));$$('[data-f]',B).forEach(b=>b.onclick=()=>tList(cls,b.dataset.f))}
 function tCards(list,cls,filter){const B=$('#tBody');let L=list;if(filter==='none')L=L.filter(s=>!s.att);else if(filter==='low')L=L.filter(s=>s.pct!=null&&s.pct<50);
   const pi=$('#tphInfo');if(pi)pi.textContent='بطاقات رموز الدخول · '+(cls?'الفصل '+cls:'كل الفصول')+' · '+ar(L.length)+' طالبًا';
-  const h2=$('#tph h2');if(h2)h2.textContent='منصة قمة نافس · بطاقات رموز الدخول';
+  const h2=$('#tphTitle');if(h2)h2.textContent='بطاقات رموز الدخول';
   window.__tCsv={name:'قمة نافس - رموز الدخول'+(cls?' - '+cls:''),head:['الفصل','الطالب','الرمز'],rows:L.map(s=>[s.cls,s.name,s.code])};
   B.innerHTML=`<button type="button" id="tBackList" style="margin:0 0 10px">→ العودة لجدول الطلاب</button>
     <p class="muted small tnoprint">اطبع الصفحة وقصّ البطاقات، أو أرسل لكل طالب رمزه بشكل خاص. الرمز سري: يدخل به الطالب من جهاز واحد في اليوم.</p>
