@@ -1533,7 +1533,7 @@ const TKEY='qimma_teacher',TINFO='qimma_staff';
 const tKey=()=>{try{return localStorage.getItem(TKEY)||''}catch(e){return ''}};
 const tInfo=()=>{try{return JSON.parse(localStorage.getItem(TINFO)||'null')||{}}catch(e){return{}}};
 function tForget(){try{localStorage.removeItem(TKEY);localStorage.removeItem(TINFO)}catch(e){}}
-function seenTxt(x){if(!x||!x.seen)return '<span class="muted">—</span>';if(x.online)return '<span class="onl">● متصل الآن</span>';
+function seenTxt(x){if(!x||!x.seen)return '<span class="muted">لم يُسجَّل بعد</span>';if(x.online)return '<span class="onl">● متصل الآن</span>';
   const d=x.seen.slice(0,10),t=x.seen.slice(11),now=new Date(),pad=n=>String(n).padStart(2,'0'),iso=z=>z.getFullYear()+'-'+pad(z.getMonth()+1)+'-'+pad(z.getDate());
   const y=new Date(now);y.setDate(now.getDate()-1);const tt=ar(t);
   return '<bdi>'+(d===iso(now)?'اليوم '+tt:d===iso(y)?'أمس '+tt:ar(d.slice(8))+'/'+ar(d.slice(5,7))+' '+tt)+'</bdi>'}
@@ -1556,7 +1556,7 @@ const tPer={day:'اليوم',week:'هذا الأسبوع',season:'الموسم �
 function tFail(B,j){if(j.reason==='bad_key'){tForget();go('teacher');return}B.innerHTML=`<p class="err">${T_MSG[j.reason]||T_MSG.other}</p>`}
 SCREENS.teacher=sub=>{wrap.classList.add('wide');window.__tCsv=null;$('#guestbar').hidden=true;
   if(!tKey()){app.innerHTML=`<section class="card"><form class="regform" id="tF" novalidate><h1 style="font-size:1.4rem">دخول المعلمين والإدارة</h1>
-      <p class="muted small">لكل معلم رمز خاص يعطيه إياه صاحب المبادرة.</p>
+      <p class="muted small">لكل معلم رمز خاص يحصل عليه من أ. محمد العتيبي.</p>
       <label for="tk">الرمز<input type="password" id="tk" class="codein" inputmode="numeric" autocomplete="current-password" maxlength="14"></label>
       <p class="err" id="err" role="alert"></p><button class="primary big" type="submit" id="tB">دخول</button>
       <button type="button" id="tBack">العودة إلى المنصة</button></form></section>`;
@@ -1677,7 +1677,7 @@ async function tAdmin(){const B=$('#tBody');tLoading(B);const j=await adminCall(
         <label for="stR">الصلاحية<select id="stR"><option value="principal">مشاهدة كاملة (كل المواد والإحصائيات)</option><option value="teacher">معلم مادة (نتائج مادته فقط)</option></select></label>
         <label for="stS" id="stSL" hidden>المادة<select id="stS"><option value="علوم">العلوم</option><option value="رياضيات">الرياضيات</option><option value="لغتي">لغتي</option></select></label>
         <p class="err" id="stE" role="alert"></p><button class="primary" type="submit" id="stB">توليد الرمز وإنشاء الحساب</button></form><div id="stNew"></div></section>`;
-  const roleTxt=x=>x.role==='owner'?'صاحب المبادرة':x.role==='teacher'?'معلم '+(SUBJ_AR[x.subject]||x.subject):'مشاهدة كاملة';
+  const roleTxt=x=>x.role==='owner'?'كامل الصلاحيات':x.role==='teacher'?'معلم '+(SUBJ_AR[x.subject]||x.subject):'مشاهدة كاملة';
   const loadStaff=async()=>{const L=await adminCall('staffList');const box=$('#stList');if(!box)return;if(!L.ok){box.innerHTML=`<p class="err">${T_MSG[L.reason]||T_MSG.other}</p>`;return}
     box.innerHTML=`<div class="tscroll"><table class="ttab tleft"><thead><tr><th>الاسم</th><th>الصلاحية</th><th>الرمز</th><th>آخر دخول</th><th></th></tr></thead><tbody>${L.list.map(x=>`<tr${x.active?'':' class="none"'}><td class="nm">${esc(x.name)}<br><small class="muted">${esc(x.title)}</small></td><td>${roleTxt(x)}</td><td><bdi>${esc(x.code)}</bdi></td><td>${seenTxt(x)}</td>
       <td>${x.fixed?'<small class="muted">أساسي</small>':`<button type="button" class="small" data-tg="${esc(x.code)}">${x.active?'إيقاف':'تفعيل'}</button>`}</td></tr>`).join('')}</tbody></table></div>
